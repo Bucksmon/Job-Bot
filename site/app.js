@@ -390,11 +390,6 @@ for (const input of [jobQueryInput, jobLocationInput]) {
     if (event.key === "Enter") performJobSearch(1);
   });
 }
-for (const filter of [jobWorkMode, jobEmploymentType, jobSeniority, jobDatePosted, jobSort]) {
-  filter.addEventListener("change", () => {
-    if (!jobResults.hidden) performJobSearch(1);
-  });
-}
 for (const shortcut of document.querySelectorAll("[data-job-query]")) {
   shortcut.addEventListener("click", () => {
     jobQueryInput.value = shortcut.dataset.jobQuery || "";
