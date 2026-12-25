@@ -364,7 +364,7 @@ analyzeButton.addEventListener("click", async () => {
   formData.append("jobDescription", description);
 
   analyzeButton.disabled = true;
-  analyzeButton.querySelector("span").textContent = "Analyzing resume…";
+  analyzeButton.querySelector("span").textContent = "Reviewing your details…";
 
   try {
     const response = await fetch(`${apiBase}/api/analyze`, {
@@ -381,7 +381,7 @@ analyzeButton.addEventListener("click", async () => {
     showToast(error.message || "Could not connect to the analysis service.");
   } finally {
     analyzeButton.disabled = false;
-    analyzeButton.querySelector("span").textContent = "Analyze my resume";
+    analyzeButton.querySelector("span").textContent = "Review my match";
   }
 });
 
