@@ -57,26 +57,61 @@
       </div>
 
       <div class="job-search-form">
-        <div class="job-search-field">
-          <label for="job-query">Role or keywords</label>
-          <input id="job-query" type="text" value="Backend Software Engineer" maxlength="100" placeholder="e.g. Backend Software Engineer">
+        <div class="job-search-field job-keyword-field">
+          <label for="job-query">What kind of work are you looking for?</label>
+          <input id="job-query" type="text" value="" maxlength="120" placeholder="Try: cybersecurity, receptionist, junior developer, sales…">
         </div>
         <div class="job-search-field">
-          <label for="job-location">Location</label>
-          <input id="job-location" type="text" value="Dubai, UAE" maxlength="100" placeholder="e.g. Dubai, UAE">
+          <label for="job-location">Where?</label>
+          <input id="job-location" type="text" value="Dubai, UAE" maxlength="100" placeholder="Dubai, UAE, London, Remote…">
         </div>
         <button class="primary-button job-search-button" id="search-jobs" type="button">
-          <span>Find jobs</span>
+          <span>Search jobs</span>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </button>
       </div>
+      <div class="job-quick-searches" aria-label="Popular job categories">
+        <span>Explore:</span>
+        <button type="button" data-job-query="Software Engineer">Technology</button>
+        <button type="button" data-job-query="Cybersecurity">Cybersecurity</button>
+        <button type="button" data-job-query="Customer Service">Customer service</button>
+        <button type="button" data-job-query="Hospitality">Hospitality</button>
+        <button type="button" data-job-query="Administrative Assistant">Administration</button>
+        <button type="button" data-job-query="Sales">Sales</button>
+        <button type="button" data-job-query="">All roles</button>
+      </div>
+      <details class="job-filter-panel">
+        <summary>More filters <span>Refine your search</span></summary>
+        <div class="job-filter-grid">
+          <div class="job-search-field">
+            <label for="job-work-mode">Work arrangement</label>
+            <select id="job-work-mode"><option value="any">Any arrangement</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select>
+          </div>
+          <div class="job-search-field">
+            <label for="job-employment-type">Employment type</label>
+            <select id="job-employment-type"><option value="any">Any type</option><option value="full-time">Full-time</option><option value="part-time">Part-time</option><option value="contract">Contract / freelance</option><option value="internship">Internship / graduate</option><option value="volunteer">Volunteer</option></select>
+          </div>
+          <div class="job-search-field">
+            <label for="job-seniority">Experience level</label>
+            <select id="job-seniority"><option value="any">Any experience</option><option value="entry">Entry-level / junior</option><option value="mid">Mid-level</option><option value="senior">Senior / leadership</option></select>
+          </div>
+          <div class="job-search-field">
+            <label for="job-date-posted">Date posted</label>
+            <select id="job-date-posted"><option value="any">Any time</option><option value="1">Past 24 hours</option><option value="7">Past 7 days</option><option value="30">Past 30 days</option></select>
+          </div>
+          <div class="job-search-field">
+            <label for="job-sort">Sort results</label>
+            <select id="job-sort"><option value="relevance">Most relevant</option><option value="recent">Most recent</option><option value="oldest">Oldest first</option><option value="company">Company name</option></select>
+          </div>
+        </div>
+      </details>
 
       <div class="job-results" id="job-results" hidden>
         <div class="job-results-heading">
           <strong id="job-results-count">0 vacancies</strong>
           <span id="job-results-source"></span>
         </div>
-        <div class="job-list" id="job-list"></div>
+        <div class="job-list" id="job-list"></div>\n        <div class="job-pagination" id="job-pagination" hidden><span id="job-page-label"></span><div><button type="button" id="job-prev-page" disabled>Previous</button><button type="button" id="job-next-page" disabled>Next</button></div></div>\n        <p class="job-attribution" id="job-attribution">Listings link back to their original job board. Always confirm eligibility and details before applying.</p>
       </div>
       <p class="job-source-note">Listings are fetched from public employer career boards. Availability can change; always confirm details on the employer’s own site. This is a curated source list, not every job on the internet.</p>
     </section>
