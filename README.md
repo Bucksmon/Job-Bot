@@ -78,13 +78,20 @@ Resume files are uploaded to the Render API for parsing in memory. The app does 
 
 The API has an 8 MB upload limit, CORS origin restrictions, and a per-IP request limit.
 
-## Employer job search
+## Job discovery
 
-The website includes a simple live job search that queries a curated list of public Ashby employer career boards from the Node.js backend. The current board list is maintained in `lib/jobSearch.js`; the browser never chooses arbitrary upstream URLs. The API filters to published/listed vacancies, searches title and description terms, checks location, caches feed responses for 10 minutes, and returns the employer's posting and application links.
+The job finder combines three public sources from the Node.js backend:
 
-- Endpoint: `GET /api/jobs?q=Backend%20Software%20Engineer&location=Dubai%2C%20UAE`
-- Current board coverage is curated, not exhaustive. An empty result means no match was found in the boards currently configured; it does not prove there are no vacancies elsewhere.
-- Listings are fetched directly from public employer boards using Ashby's documented public Job Postings API. Availability, role status and application requirements must be confirmed on the employer's own posting.
+- **Direct employer career boards:** a curated list of public Ashby boards, currently maintained in `lib/jobSearch.js`.
+- **Himalayas:** remote roles with keyword, country, seniority and employment-type search. The integration keeps the original job/source links and applies the country filter server-side.
+- **Remotive:** a cached feed of remote vacancies. The feed is refreshed at most every six hours and filtered locally to respect the provider's request guidance.
+
+The frontend offers free-text role searches, location, work arrangement, employment type, experience level, date posted, sort order, category shortcuts and paginated results. The API de-duplicates postings and returns the original application links and source attribution.
+
+- Endpoint: `GET /api/jobs?q=Cybersecurity&location=Dubai%2C%20UAE&workMode=remote&seniority=entry`
+- Clear the location or enter `Any` to browse worldwide remote roles. Remote jobs can still have country or timezone restrictions; check the original listing.
+- Coverage is broader than the original employer-only search, but it is not every vacancy on the internet. Some employers use private ATS feeds or platforms that do not provide public APIs. An empty result does not prove there are no openings elsewhere.
+- Listings can close or change after retrieval. Confirm status, eligibility, salary and requirements on the original posting before applying.
 
 ## Resume parsing and ATS checks
 
