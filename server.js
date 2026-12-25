@@ -58,9 +58,19 @@ app.get("/api/health", (_request, response) => {
 
 app.get("/api/jobs", apiLimiter, async (request, response, next) => {
   try {
-    const query = String(request.query.q || "").trim().slice(0, 100);
+    const query = String(request.query.q || "").trim().slice(0, 120);
     const location = String(request.query.location || "Dubai, UAE").trim().slice(0, 100);
-    const result = await searchEmployerJobs({ query, location, limit: 40 });
+    const result = await searchEmployerJobs({
+      query,
+      location,
+      workMode: String(request.query.workMode || "any"),
+      employmentType: String(request.query.employmentType || "any"),
+      seniority: String(request.query.seniority || "any"),
+      datePosted: String(request.query.datePosted || "any"),
+      sort: String(request.query.sort || "relevance"),
+      page: Math.max(1, Number(request.query.page) || 1),
+      pageSize: Math.max(5, Math.min(50, Number(request.query.pageSize) || 20))
+    });
     response.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     return response.json(result);
   } catch (error) {
