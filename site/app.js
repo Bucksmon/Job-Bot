@@ -199,28 +199,55 @@ function formatPublishedDate(value) {
   }).format(date);
 }
 
+const jobWorkMode = document.querySelector("#job-work-mode");
+const jobEmploymentType = document.querySelector("#job-employment-type");
+const jobSeniority = document.querySelector("#job-seniority");
+const jobDatePosted = document.querySelector("#job-date-posted");
+const jobSort = document.querySelector("#job-sort");
+const jobPagination = document.querySelector("#job-pagination");
+const jobAttribution = document.querySelector("#job-attribution");
+let currentJobPage = 1;
+let currentJobPageSize = 20;
+
 function renderJobs(payload) {
   jobList.replaceChildren();
   const count = Number(payload.total || 0);
   document.querySelector("#job-results-count").textContent =
-    count + (count === 1 ? " vacancy found" : " vacancies found");
+    count.toLocaleString() + (count === 1 ? " opening found" : " openings found");
 
-  const workingSources = (payload.providers || []).filter((item) =>
+  const workingProviders = (payload.providers || []).filter((item) =>
     item.status === "ok" || item.status === "cached"
-  ).length;
+  );
   document.querySelector("#job-results-source").textContent =
-    workingSources + " employer boards checked";
+    workingProviders.length + " sources · " +
+    workingProviders.reduce((sum, item) => sum + Number(item.count || 0), 0).toLocaleString() +
+    " listings checked";
+
+  currentJobPage = Number(payload.page || currentJobPage);
+  currentJobPageSize = Number(payload.pageSize || currentJobPageSize);
+  const totalPages = Math.max(1, Math.ceil(count / currentJobPageSize));
+  jobPagination.hidden = count <= currentJobPageSize;
+  document.querySelector("#job-page-label").textContent =
+    "Page " + currentJobPage + " of " + totalPages;
+  document.querySelector("#job-prev-page").disabled = currentJobPage <= 1;
+  document.querySelector("#job-next-page").disabled = !payload.hasMore;
+
+  const sourceNames = workingProviders.map((item) => item.name || item.company).filter(Boolean);
+  jobAttribution.textContent = sourceNames.length
+    ? "Sources: " + [...new Set(sourceNames)].join(", ") +
+      ". Listings link to the original employer or job board. Remote roles may have country restrictions."
+    : "Listings link to their original job board. Always confirm eligibility and details before applying.";
 
   if (!count) {
     const empty = document.createElement("p");
     empty.className = "job-empty";
-    empty.textContent = "No matching published roles were found in the selected employer boards. Try a broader title or location.";
+    empty.textContent = "No matching openings were found. Try a broader job title, choose Any location, or remove one of the filters.";
     jobList.append(empty);
     jobResults.hidden = false;
     return;
   }
 
-  for (const job of payload.jobs) {
+  for (const job of payload.jobs || []) {
     const card = document.createElement("article");
     card.className = "job-card";
 
@@ -230,7 +257,7 @@ function renderJobs(payload) {
     const identity = document.createElement("div");
     const company = document.createElement("span");
     company.className = "job-company";
-    company.textContent = job.company;
+    company.textContent = job.company || "Employer";
 
     const title = document.createElement("h3");
     title.textContent = job.title;
@@ -238,12 +265,12 @@ function renderJobs(payload) {
 
     const type = document.createElement("span");
     type.className = "job-type";
-    type.textContent = job.workplaceType || "Workplace not specified";
+    type.textContent = job.workplaceType || (job.isRemote ? "Remote" : "Workplace not specified");
     top.append(identity, type);
 
     const meta = document.createElement("div");
     meta.className = "job-meta";
-    [job.location, job.employmentType, formatPublishedDate(job.publishedAt), job.compensation]
+    [job.location, job.employmentType, job.seniority, formatPublishedDate(job.publishedAt), job.compensation]
       .filter(Boolean)
       .forEach((value) => {
         const item = document.createElement("span");
@@ -262,21 +289,30 @@ function renderJobs(payload) {
     const loadButton = document.createElement("button");
     loadButton.type = "button";
     loadButton.className = "job-use-button";
-    loadButton.textContent = "Use this job";
+    loadButton.textContent = "Compare with my CV";
     loadButton.addEventListener("click", () => {
       jobTitleInput.value = job.title;
       jobDescriptionInput.value = job.description || "";
       jobDescriptionInput.dispatchEvent(new Event("input", { bubbles: true }));
-      document.querySelector("#job-description").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.querySelector("#resume-workspace").scrollIntoView({ behavior: "smooth", block: "start" });
       jobDescriptionInput.focus({ preventScroll: true });
-      showToast("Employer job description loaded. Upload your resume and analyse it.");
+      showToast("Job details added. Upload your CV to review the match.");
     });
-
     actions.append(loadButton);
+
+    if (job.sourceName && job.sourceUrl) {
+      const source = document.createElement("a");
+      source.className = "job-link job-source-link";
+      source.href = job.sourceUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = "Source: " + job.sourceName;
+      actions.append(source);
+    }
 
     for (const [label, url] of [
       ["View posting", job.jobUrl],
-      ["Apply on employer site", job.applyUrl]
+      ["Apply", job.applyUrl]
     ]) {
       if (!url) continue;
       const link = document.createElement("a");
@@ -291,18 +327,27 @@ function renderJobs(payload) {
     card.append(top, meta, description, actions);
     jobList.append(card);
   }
-
   jobResults.hidden = false;
 }
 
-searchJobsButton.addEventListener("click", async () => {
+async function performJobSearch(page = 1) {
   if (!apiBase) {
     showToast("The job search service has not been configured.");
     return;
   }
 
-  const query = jobQueryInput.value.trim();
-  const location = jobLocationInput.value.trim();
+  const params = new URLSearchParams({
+    q: jobQueryInput.value.trim(),
+    location: jobLocationInput.value.trim() || "Any",
+    workMode: jobWorkMode.value,
+    employmentType: jobEmploymentType.value,
+    seniority: jobSeniority.value,
+    datePosted: jobDatePosted.value,
+    sort: jobSort.value,
+    page: String(page),
+    pageSize: String(currentJobPageSize)
+  });
+
   searchJobsButton.disabled = true;
   searchJobsButton.querySelector("span").textContent = "Searching…";
   jobResults.hidden = false;
@@ -310,16 +355,15 @@ searchJobsButton.addEventListener("click", async () => {
 
   const loading = document.createElement("p");
   loading.className = "job-empty";
-  loading.textContent = "Checking live employer career boards…";
+  loading.textContent = "Searching employer career pages and remote job boards…";
   jobList.append(loading);
 
   try {
-    const params = new URLSearchParams({ q: query, location });
     const response = await fetch(apiBase + "/api/jobs?" + params.toString());
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || "Could not retrieve employer listings.");
+    if (!response.ok) throw new Error(payload.error || "Could not retrieve job listings.");
     renderJobs(payload);
-    showToast("Employer job search complete.");
+    showToast("Job search complete.");
   } catch (error) {
     jobList.replaceChildren();
     const message = document.createElement("p");
@@ -329,13 +373,32 @@ searchJobsButton.addEventListener("click", async () => {
     showToast(error.message || "Job search failed.");
   } finally {
     searchJobsButton.disabled = false;
-    searchJobsButton.querySelector("span").textContent = "Find jobs";
+    searchJobsButton.querySelector("span").textContent = "Search jobs";
   }
+}
+
+searchJobsButton.addEventListener("click", () => performJobSearch(1));
+document.querySelector("#job-prev-page").addEventListener("click", () => {
+  if (currentJobPage > 1) performJobSearch(currentJobPage - 1);
+});
+document.querySelector("#job-next-page").addEventListener("click", () => {
+  performJobSearch(currentJobPage + 1);
 });
 
 for (const input of [jobQueryInput, jobLocationInput]) {
   input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") searchJobsButton.click();
+    if (event.key === "Enter") performJobSearch(1);
+  });
+}
+for (const filter of [jobWorkMode, jobEmploymentType, jobSeniority, jobDatePosted, jobSort]) {
+  filter.addEventListener("change", () => {
+    if (!jobResults.hidden) performJobSearch(1);
+  });
+}
+for (const shortcut of document.querySelectorAll("[data-job-query]")) {
+  shortcut.addEventListener("click", () => {
+    jobQueryInput.value = shortcut.dataset.jobQuery || "";
+    performJobSearch(1);
   });
 }
 
