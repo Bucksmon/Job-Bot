@@ -14,7 +14,7 @@ const port = Number(process.env.PORT || 10000);
 const maxUploadMb = Math.max(1, Number(process.env.MAX_UPLOAD_MB || 8));
 
 const allowedOrigins = (process.env.FRONTEND_ORIGINS ||
-  "https://bucksmon.github.io,http://localhost:5500,http://127.0.0.1:5500")
+  "https://FurqanNadir.github.io,http://localhost:5500,http://127.0.0.1:5500")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
