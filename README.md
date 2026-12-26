@@ -51,7 +51,7 @@ npm test
 The root `render.yaml` defines a Node.js web service.
 
 1. Connect GitHub to Render. In Render **Account Settings → Git Deployment Credentials**, add GitHub and authorize access to this repository.
-2. If Render uses its GitHub App, make sure `Bucksmon/Job-Bot` is included in the app installation's repository access list.
+2. If Render uses its GitHub App, make sure `FurqanNadir/Job-Bot` is included in the app installation's repository access list.
 3. Create a Blueprint from this repository, or create a Web Service connected to it.
 4. Use the repository root as the service root.
 5. Build command: `npm install`
